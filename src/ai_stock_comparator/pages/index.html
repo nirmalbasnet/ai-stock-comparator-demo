@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Compare Stock</title>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+      *,
+      *::before,
+      *::after {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+        color: #fff;
+      }
+
+      .card {
+        background: rgba(255, 255, 255, 0.07);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 24px;
+        padding: 48px 40px;
+        width: 90%;
+        text-align: center;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+        height: 90vh;
+        overflow: hidden;
+      }
+
+      .card h1 {
+        font-size: 2.4rem;
+        font-weight: 700;
+        background: linear-gradient(90deg, #a78bfa, #60a5fa);
+        background-clip: text;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 16px;
+      }
+
+      .card .description {
+        font-size: 1rem;
+        line-height: 1.7;
+        color: rgba(255, 255, 255, 0.7);
+        margin-bottom: 36px;
+      }
+
+      .form-group {
+        margin-bottom: 20px;
+        text-align: left;
+      }
+
+      .form-group label {
+        display: block;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: rgba(255, 255, 255, 0.85);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 8px;
+      }
+
+      .form-group select {
+        width: 100%;
+        padding: 14px 16px;
+        font-size: 0.95rem;
+        font-family: inherit;
+        color: #fff;
+        background: rgba(255, 255, 255, 0.15);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 12px;
+        outline: none;
+        cursor: pointer;
+        appearance: none;
+        -webkit-appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='white' viewBox='0 0 16 16'%3E%3Cpath d='M1.5 5.5l6.5 6 6.5-6'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 16px center;
+        transition:
+          border-color 0.25s,
+          background 0.25s;
+      }
+
+      .form-group select:hover {
+        background: rgba(255, 255, 255, 0.2);
+      }
+
+      .form-group select:focus {
+        border-color: #a78bfa;
+        box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.25);
+      }
+
+      .form-group select option {
+        background: #1e1b4b;
+        color: #fff;
+      }
+
+      .btn-compare {
+        margin-top: 12px;
+        width: 100%;
+        padding: 16px;
+        font-size: 1.05rem;
+        font-weight: 700;
+        font-family: inherit;
+        letter-spacing: 0.5px;
+        color: #fff;
+        background: linear-gradient(135deg, #7c3aed, #3b82f6);
+        border: none;
+        border-radius: 14px;
+        cursor: pointer;
+        transition:
+          transform 0.2s,
+          box-shadow 0.2s;
+        box-shadow: 0 4px 20px rgba(124, 58, 237, 0.4);
+      }
+
+      .btn-compare:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 28px rgba(124, 58, 237, 0.55);
+      }
+
+      .btn-compare:active {
+        transform: translateY(0);
+        box-shadow: 0 2px 12px rgba(124, 58, 237, 0.3);
+      }
+
+      .btn-compare:disabled {
+        cursor: not-allowed;
+        opacity: 0.65;
+        transform: none;
+        box-shadow: 0 2px 12px rgba(124, 58, 237, 0.2);
+      }
+
+      .btn-compare .spinner {
+        display: inline-block;
+        width: 18px;
+        height: 18px;
+        border: 2.5px solid rgba(255, 255, 255, 0.35);
+        border-top-color: #fff;
+        border-radius: 50%;
+        animation: spin 0.6s linear infinite;
+        vertical-align: middle;
+        margin-right: 8px;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .result-area {
+        margin-top: 28px;
+        text-align: left;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 14px;
+        padding: 24px;
+        font-size: 0.95rem;
+        line-height: 1.75;
+        color: rgba(255, 255, 255, 0.95);
+        white-space: pre-wrap;
+        word-wrap: break-word;
+        display: none;
+        max-height: 275px;
+        overflow-y: auto;
+      }
+
+      .result-area.visible {
+        display: block;
+      }
+
+      .result-area::-webkit-scrollbar {
+        width: 6px;
+      }
+
+      .result-area::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.15);
+        border-radius: 3px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h1>Compare Stock</h1>
+      <p class="description">
+        Pick any two stocks from the Nepali share market and hit
+        <strong>Compare</strong>. We'll break down how they stack up against
+        each other — growth trends, valuations, and key numbers — all explained
+        in plain, everyday language so you can make smarter investment decisions
+        without needing a finance degree.
+      </p>
+
+      <div class="form-group">
+        <label for="stock-one">Stock 1</label>
+        <select id="stock-one">
+          <option value="" disabled selected>Select a stock…</option>
+          <option value="178">Nepal Life Insurance Co. Ltd.</option>
+          <option value="9199">Reliable Nepal Life Insurance Limited</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="stock-two">Stock 2</label>
+        <select id="stock-two">
+          <option value="" disabled selected>Select a stock…</option>
+          <option value="178">Nepal Life Insurance Co. Ltd.</option>
+          <option value="9199">Reliable Nepal Life Insurance Limited</option>
+        </select>
+      </div>
+
+      <button class="btn-compare" id="compare-btn">Compare</button>
+
+      <div class="result-area" id="result-area"></div>
+    </div>
+
+    <script>
+      const btn = document.getElementById("compare-btn");
+      const resultArea = document.getElementById("result-area");
+
+      function setLoading(isLoading) {
+        btn.disabled = isLoading;
+        btn.innerHTML = isLoading
+          ? '<span class="spinner"></span>Comparing…'
+          : "Compare";
+      }
+
+      btn.addEventListener("click", async () => {
+        const stockOneSelect = document.getElementById("stock-one");
+        const stockTwoSelect = document.getElementById("stock-two");
+        const stockOne = stockOneSelect.value;
+        const stockOneName =
+          stockOneSelect.options[stockOneSelect.selectedIndex].text;
+        const stockTwo = stockTwoSelect.value;
+        const stockTwoName =
+          stockTwoSelect.options[stockTwoSelect.selectedIndex].text;
+
+        if (!stockOne || !stockTwo) {
+          alert("Please select both stocks to compare.");
+          return;
+        }
+
+        if (stockOne === stockTwo) {
+          alert("Please select two different stocks to compare.");
+          return;
+        }
+
+        // Reset & show result area
+        resultArea.innerHTML = "";
+        resultArea.classList.add("visible");
+        setLoading(true);
+
+        let markdownContent = "";
+
+        try {
+          const response = await fetch("/compare", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              stockOne: { id: stockOne, name: stockOneName },
+              stockTwo: { id: stockTwo, name: stockTwoName },
+            }),
+          });
+
+          if (!response.ok) {
+            throw new Error(`Server responded with ${response.status}`);
+          }
+
+          const reader = response.body.getReader();
+          const decoder = new TextDecoder();
+
+          while (true) {
+            const { done, value } = await reader.read();
+
+            console.log("########### 🚀 ###########  ~ value:", value);
+
+            if (done) break;
+            const chunk = decoder.decode(value, { stream: true });
+            markdownContent += chunk;
+
+            // Use requestAnimationFrame for smooth rendering
+            requestAnimationFrame(() => {
+              resultArea.innerHTML = marked.parse(markdownContent);
+              resultArea.scrollTop = resultArea.scrollHeight;
+            });
+
+            // Small delay to ensure visible streaming effect
+            await new Promise((resolve) => setTimeout(resolve, 10));
+          }
+        } catch (error) {
+          console.error("Error comparing stocks:", error);
+          resultArea.innerHTML =
+            "<p>An error occurred while comparing stocks. Please try again later.</p>";
+        } finally {
+          setLoading(false);
+        }
+      });
+    </script>
+  </body>
+</html>
